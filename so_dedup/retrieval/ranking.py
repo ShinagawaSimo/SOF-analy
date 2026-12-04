@@ -7,12 +7,11 @@ from scipy.sparse import csr_matrix
 from sklearn.feature_extraction.text import CountVectorizer, TfidfTransformer
 from sklearn.preprocessing import MultiLabelBinarizer
 
-from .bm25_index import visible_body
-from .text import tokens
+from ..similarity.profiles import RANKING_WEIGHTS
+from ..text import tokens, visible_body
 
 
 SENTENCE_BREAK = re.compile(r"\n+|(?<=[.?!])\s+")
-FEATURE_WEIGHTS = (0.50, 0.16, 0.05, 0.17, 0.12)
 
 
 def evidence_terms(value):
@@ -123,7 +122,7 @@ def rerank(questions, ranking, limit=10, *, features=None):
 
         block_scores = np.full(block.shape, -np.inf, dtype=np.float32)
         block_scores[row_numbers, ranks] = sum(
-            weight * values[:, column] for column, weight in enumerate(FEATURE_WEIGHTS)
+            weight * values[:, column] for column, weight in enumerate(RANKING_WEIGHTS)
         )
         order = np.argsort(-block_scores, axis=1, kind="stable")[:, :limit]
         results = np.take_along_axis(block, order, axis=1)

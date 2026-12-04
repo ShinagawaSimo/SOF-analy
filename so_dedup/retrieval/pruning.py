@@ -8,7 +8,7 @@ import numpy as np
 def pruned_top_k(queries, postings, limit, *, block_size=128, return_stats=False):
     """Return exact directed rankings for nonnegative float32 BM25 CSR matrices."""
     try:
-        from ._bm25_block_kernel import rank_blocks
+        from ._block_kernel import rank_blocks
     except ModuleNotFoundError as error:
         if error.name not in {"numba", "llvmlite"}:
             raise

@@ -8,9 +8,9 @@ from pathlib import Path
 from pyspark.ml.feature import HashingTF, IDF, MinHashLSH, Normalizer, StopWordsRemover
 from pyspark.sql import SparkSession, Window, functions as F, types as T
 
-from .metrics import calibrate, write_json
-from .scoring import DEFAULT_SCORER, PROFILES, blend_scores as score_values
-from .text import TECHNICAL_STOPWORD_EXCEPTIONS, body_text, technical_tokens
+from ..metrics import calibrate, write_json
+from ..similarity.profiles import DEFAULT_SCORER, PROFILES, blend_scores as score_values
+from ..text import TECHNICAL_STOPWORD_EXCEPTIONS, body_text, technical_tokens
 
 SEED = 42
 MAX_BUCKET = 200

@@ -2,9 +2,9 @@ import json
 from pathlib import Path
 
 from pyspark.sql import functions as F
-from so_dedup.local import rows
+from so_dedup.pipeline.results import rows
 from so_dedup.metrics import classification, load_labels, write_json
-from so_dedup.spark_pipeline import cluster_questions, questions, spark_session, vectorize
+from so_dedup.pipeline.spark import cluster_questions, questions, spark_session, vectorize
 
 source = Path("outputs/local").resolve()
 output = Path("outputs/threshold-experiment").resolve()

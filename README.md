@@ -15,7 +15,7 @@ python3.12 -m venv .venv
 .venv/bin/python run_local.py build --labels evaluation/pilot_labels.csv --threshold 0.35 --output outputs/sql-cleaning/local
 .venv/bin/python run_local.py query --id 1655599 --output outputs/sql-cleaning/local
 .venv/bin/python run_local.py evaluate --labels evaluation/pilot_labels.csv --output outputs/sql-cleaning/local
-.venv/bin/python -m unittest discover -s tests -v
+.venv/bin/python -m unittest discover -s tests -p 'test_pipeline.py' -v
 ```
 
 首次运行可由 Spark 从 Maven Central 获取 GraphFrames 0.12.3。也可以把同版本的 `graphframes-spark3_2.12` 和 `graphframes-graphx-spark3_2.12` JAR 放在项目的 `.ivy/jars/`。PySpark 本地模式仍需用回环端口启动 Java 进程和 Python worker。
@@ -88,6 +88,18 @@ printf '%s\n' f62e7a4b20b97195c2868e53ec59126df5eac743 > models/quora-distilrobe
 `bm25-build` 用精确分块剪枝取 BM25 候选，再按标题、正文、标签和候选内词项区分度重排。`query` 会显示 Top-10 和匹配片段。`--complete-link` 生成完全链接簇。
 
 安装 `requirements-bm25.txt` 后可重建 50,000 题 ID 清单并运行检索评估。命令和实测对比见 [BM25 优化实验](docs/experiments/bm25-upgrade/findings.md)。
+
+## 代码结构
+
+| 目录 | 职责 |
+|---|---|
+| `so_dedup/retrieval/` | 倒排索引、精确 Top-K 剪枝、候选重排 |
+| `so_dedup/similarity/` | 词法评分、双题编码器、分数融合与权重拟合 |
+| `so_dedup/clustering/` | 完全链接、连通分量对照、局部重分组 |
+| `so_dedup/pipeline/` | 本地构建、结果查询与评估、Spark 流程 |
+| `evaluation/experiments/` | 按检索、聚类、题对组织的实验入口 |
+
+`run_local.py` 提供本地和 Spark 命令行入口。实验命令见 [实验脚本索引](evaluation/experiments/README.md)。
 
 ## 集群试跑
 

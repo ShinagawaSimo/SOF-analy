@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pyarrow.parquet as pq
 
-from .metrics import classification, recall_at_k, write_json
-from .text import tokens
+from ..metrics import classification, recall_at_k, write_json
+from ..text import tokens
 
 
 def rows(output, table, columns=None, filters=None):
@@ -31,7 +31,7 @@ def query(output, question_id):
         membership, = rows(tables, "clusters", filters=[("question_id", "=", question_id)])
         cluster = rows(tables, "clusters", filters=[("cluster_id", "=", membership["cluster_id"])])
     if bm25 and hits:
-        from .bm25_rerank import matched_snippet
+        from ..retrieval.ranking import matched_snippet
 
         posts = rows(tables, "questions", ["question_id", "title", "body_html", "tags"],
                      [("question_id", "in", [hit["neighbor_id"] for hit in hits])])

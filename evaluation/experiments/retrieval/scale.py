@@ -9,8 +9,9 @@ from pathlib import Path
 import numpy as np
 import pyarrow.parquet as pq
 
-from so_dedup.bm25_index import bm25_matrices, text_matrices, visible_body
+from so_dedup.retrieval.index import bm25_matrices, text_matrices
 from so_dedup.metrics import load_labels, recall_at_k, write_json
+from so_dedup.text import visible_body
 
 LIMIT = 100
 

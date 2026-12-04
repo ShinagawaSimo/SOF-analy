@@ -50,9 +50,9 @@ mkdir -p outputs/fundamental-50000
 .venv/bin/python -m pip install --target outputs/fundamental-50000/deps \
   scipy==1.15.3 scikit-learn==1.6.1 joblib==1.4.2 threadpoolctl==3.6.0
 export PYTHONPATH="$PWD/outputs/fundamental-50000/deps"
-.venv/bin/python -m evaluation.experiments.fundamental_retrieval encode
-.venv/bin/python -m evaluation.experiments.fundamental_retrieval bm25
-.venv/bin/python -m evaluation.experiments.fundamental_retrieval compare
+.venv/bin/python -m evaluation.experiments.retrieval.scale encode
+.venv/bin/python -m evaluation.experiments.retrieval.scale bm25
+.venv/bin/python -m evaluation.experiments.retrieval.scale compare
 curl -fL https://datasets-documentation.s3.eu-west-3.amazonaws.com/stackoverflow/parquet/postlinks.parquet \
   -o outputs/fundamental-50000/postlinks.parquet
 .venv/bin/python - <<'PY'
@@ -63,9 +63,9 @@ source = pq.ParquetFile(f"{path}/postlinks.parquet")
 links = source.read_row_groups([0, 3, 6], columns=["PostId", "RelatedPostId", "LinkTypeId"])
 pq.write_table(links, f"{path}/training-links.parquet")
 PY
-.venv/bin/python -m evaluation.experiments.fundamental_dedup --ranking bm25 \
+.venv/bin/python -m evaluation.experiments.clustering.scale --ranking bm25 \
   --postlinks outputs/fundamental-50000/training-links.parquet
-.venv/bin/python -m evaluation.experiments.fundamental_dedup --ranking hybrid \
+.venv/bin/python -m evaluation.experiments.clustering.scale --ranking hybrid \
   --postlinks outputs/fundamental-50000/training-links.parquet
 ```
 

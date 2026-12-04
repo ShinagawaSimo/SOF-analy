@@ -5,7 +5,7 @@ from functools import partial
 import numpy as np
 from numba import njit
 
-from .bm25_rerank import FEATURE_WEIGHTS
+from .profiles import RANKING_WEIGHTS
 
 
 @njit(cache=True, inline="always")
@@ -37,9 +37,26 @@ def _score_pairs(title, body, tags, tag_weights, weights, left, right):
     return scores
 
 
-def prepare_pair_scorer(features):
+@njit(cache=True)
+def lexical_components(title, body, tags, tag_weights, left, right):
+    values = np.empty((len(left), 3), dtype=np.float32)
+    for index, (a, b) in enumerate(zip(left, right)):
+        shared = _row_dot(tags, a, b)
+        union = tag_weights[a] + tag_weights[b] - shared
+        values[index, 0] = _row_dot(title, a, b)
+        values[index, 1] = _row_dot(body, a, b)
+        values[index, 2] = shared / union if union > 0 else np.float32(0)
+    return values
+
+
+def pair_scorer_inputs(features):
+    """Return the sorted CSR arrays shared by lexical and fusion kernels."""
     matrices = []
     for matrix in (features.title, features.body, features.tags):
         sorted_matrix = matrix.sorted_indices() if not matrix.has_sorted_indices else matrix
         matrices.append((sorted_matrix.indptr, sorted_matrix.indices, sorted_matrix.data))
-    return partial(_score_pairs, *matrices, features.tag_weights, np.asarray(FEATURE_WEIGHTS[:3], dtype=np.float32))
+    return (*matrices, features.tag_weights, np.asarray(RANKING_WEIGHTS[:3], dtype=np.float32))
+
+
+def prepare_pair_scorer(features):
+    return partial(_score_pairs, *pair_scorer_inputs(features))

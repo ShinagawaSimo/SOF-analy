@@ -7,8 +7,8 @@ from pyspark.sql import types as T
 
 from evaluation.pair_rescue import rescue_singletons
 from so_dedup.metrics import Label, calibrate, load_labels
-from so_dedup.pair_probe import select_rescue_threshold, select_threshold
-from so_dedup.spark_pipeline import (
+from evaluation.experiments.pairs.probe import select_rescue_threshold, select_threshold
+from so_dedup.pipeline.spark import (
     candidate_pairs, cluster_questions, questions, score_pairs, score_values, spark_session,
 )
 from so_dedup.text import body_text, technical_tokens, tokens

@@ -4,9 +4,9 @@ from pathlib import Path
 
 from pyspark.sql import functions as F
 
-from so_dedup.local import evaluate, rows
+from so_dedup.pipeline.results import evaluate, rows
 from so_dedup.metrics import classification, load_labels, write_json
-from so_dedup.spark_pipeline import cluster_questions, questions, score_pairs, spark_session, vectorize
+from so_dedup.pipeline.spark import cluster_questions, questions, score_pairs, spark_session, vectorize
 
 out = Path("outputs/sql-cleaning").resolve()
 source = out / "local"

@@ -12,13 +12,14 @@ import pyarrow as pa
 import pyarrow.compute as pc
 import pyarrow.parquet as pq
 
-from .bm25_index import OriginalBM25
-from .bm25_rerank import RankingFeatures, rerank
-from .metrics import classification, recall_at_k, write_json
+from ..retrieval.index import OriginalBM25
+from ..retrieval.ranking import RankingFeatures, rerank
+from ..metrics import classification, recall_at_k, write_json
 
 
 FIELDS = ("question_id", "title", "body_html", "tags", "link")
 LIMIT = 100
+PAIR_PRECISION_TARGET = 0.85
 
 
 def read_questions(source, manifest=None):
@@ -74,7 +75,7 @@ def pair_metrics(labels, scores):
     feasible = []
     for threshold in thresholds:
         metrics = classification(development, lambda pair: scores.get(pair, -np.inf) >= threshold)
-        if metrics["precision"] is not None and metrics["precision"] >= 0.85:
+        if metrics["precision"] is not None and metrics["precision"] >= PAIR_PRECISION_TARGET:
             feasible.append((metrics["recall"] or 0, metrics["precision"], threshold, metrics))
     if not feasible:
         return {"threshold": None, "development": None, "test": None}
@@ -117,7 +118,7 @@ def build(source, manifest, output, labels, *, complete_link=False, cluster_thre
                "rerank": ranked - retrieved}
     representatives = connected = clustering = None
     if complete_link:
-        from .bm25_cluster import cluster_questions
+        from ..clustering.partition import cluster_questions
 
         cluster_started = perf_counter()
         representatives, connected, clustering = cluster_questions(ids, candidates, features, labels, pair_metrics,
@@ -176,7 +177,7 @@ def evaluate(output, labels):
         ids, candidates = saved["ids"], saved["candidates"]
         metrics = measure(ids, candidates, saved["ranks"], saved["scores"], labels)
         if "complete_link" in saved.files:
-            from .bm25_cluster import cluster_metrics
+            from ..clustering.partition import cluster_metrics
 
             for method in ("complete_link", "connected_components"):
                 metrics[method] = cluster_metrics(ids, saved[method], labels)

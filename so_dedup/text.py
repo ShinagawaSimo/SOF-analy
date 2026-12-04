@@ -22,6 +22,10 @@ DUPLICATE_NOTICE = re.compile(
     r"^(?:possible|potential) duplicate(?: of)?\b|^this question (?:already has answers|was closed as a duplicate)\b",
     re.I,
 )
+_LEGACY_NOTICE = re.compile(
+    r"<blockquote\b[^>]*>\s*(?:<(?:p|strong|b)\b[^>]*>\s*)*"
+    r"(?:(?:possible|potential)\s+)?duplicate(?:\s+of)?\s*:[\s\S]*?</blockquote>", re.I,
+)
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "wbr"}
 BLOCK = {"p", "div", "li", "blockquote", "pre", "br", "hr", "ul", "ol", "td", "tr", "h1", "h2", "h3"}
 HIDDEN = {"script", "style"}
@@ -78,6 +82,10 @@ def body_text(value):
     parser = VisibleHTML()
     parser.feed(value or "")
     return parser.text()
+
+
+def visible_body(html):
+    return body_text(_LEGACY_NOTICE.sub("", html or ""))
 
 
 def tokens(value):

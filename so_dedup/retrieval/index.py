@@ -1,21 +1,9 @@
 """BM25 retrieval over sparse inverted postings."""
 
-import re
-
 import numpy as np
 
-from .bm25_pruning import pruned_top_k
-from .text import TECHNICAL_STOPWORD_EXCEPTIONS, body_text, technical_tokens
-
-
-_LEGACY_NOTICE = re.compile(
-    r"<blockquote\b[^>]*>\s*(?:<(?:p|strong|b)\b[^>]*>\s*)*"
-    r"(?:(?:possible|potential)\s+)?duplicate(?:\s+of)?\s*:[\s\S]*?</blockquote>", re.I,
-)
-
-
-def visible_body(html):
-    return body_text(_LEGACY_NOTICE.sub("", html or ""))
+from ..text import TECHNICAL_STOPWORD_EXCEPTIONS, technical_tokens, visible_body
+from .pruning import pruned_top_k
 
 
 def text_matrices(questions):

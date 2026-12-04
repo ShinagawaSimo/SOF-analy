@@ -46,11 +46,11 @@
 
 ```sh
 python -m pip install -r requirements-bm25.txt
-python -m evaluation.experiments.bm25_sample --questions ../so_questions_mysql.parquet --labels evaluation/pilot_labels.csv --output outputs/bm25-data/sample-50000.txt
+python -m evaluation.experiments.retrieval.sample_manifest --questions ../so_questions_mysql.parquet --labels evaluation/pilot_labels.csv --output outputs/bm25-data/sample-50000.txt
 python run_local.py bm25-build --questions ../so_questions_mysql.parquet --sample-ids outputs/bm25-data/sample-50000.txt --labels evaluation/pilot_labels.csv --output outputs/bm25-50000-generic
 python run_local.py query --id 1655599 --output outputs/bm25-50000-generic
 python run_local.py evaluate --labels evaluation/pilot_labels.csv --output outputs/bm25-50000-generic
-python -m evaluation.experiments.bm25_upgrade --questions ../so_questions_mysql.parquet --sample-ids outputs/bm25-data/sample-50000.txt --labels evaluation/pilot_labels.csv --output outputs/bm25-50000-generic
+python -m evaluation.experiments.retrieval.benchmark --questions ../so_questions_mysql.parquet --sample-ids outputs/bm25-data/sample-50000.txt --labels evaluation/pilot_labels.csv --output outputs/bm25-50000-generic
 ```
 
 最后一条命令可加 `--postlinks <本地文件>`，使用原实验引用的公开 [PostLinks Parquet](https://datasets-documentation.s3.eu-west-3.amazonaws.com/stackoverflow/parquet/postlinks.parquet)。每次构建的 Parquet 表在输出目录的 `run-*` 目录内，`build.json` 记录所用目录、各阶段耗时和指标。对照命令会生成 `comparison.json`。
@@ -60,5 +60,5 @@ python -m evaluation.experiments.bm25_upgrade --questions ../so_questions_mysql.
 ```sh
 python run_local.py bm25-build --questions ../so_questions_mysql.parquet --sample-ids outputs/bm25-data/sample-50000.txt --labels evaluation/pilot_labels.csv --complete-link --output outputs/bm25-50000-complete-link
 python run_local.py query --id 1655599 --output outputs/bm25-50000-complete-link
-python -m evaluation.experiments.bm25_upgrade --questions ../so_questions_mysql.parquet --sample-ids outputs/bm25-data/sample-50000.txt --labels evaluation/pilot_labels.csv --output outputs/bm25-50000-complete-link --postlinks outputs/bm25-data/postlinks.parquet
+python -m evaluation.experiments.retrieval.benchmark --questions ../so_questions_mysql.parquet --sample-ids outputs/bm25-data/sample-50000.txt --labels evaluation/pilot_labels.csv --output outputs/bm25-50000-complete-link --postlinks outputs/bm25-data/postlinks.parquet
 ```

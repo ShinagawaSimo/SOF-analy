@@ -54,6 +54,6 @@ hdfs dfs -cat "$RUN_HDFS/guarded-clusters/part-00000.parquet" | \
 .venv/bin/python run_local.py build --scorer title-heavy --threshold 0.39 \
   --sample-ids evaluation/sample-ids.txt --labels evaluation/pilot_labels.csv \
   --output outputs/scoring-experiment/local
-.venv/bin/python -m evaluation.experiments.cluster_comparison model-worker
-.venv/bin/python -m evaluation.experiments.cluster_report
+.venv/bin/python -m evaluation.experiments.clustering.compare_runs model-worker
+.venv/bin/python -m evaluation.experiments.clustering.report
 ```

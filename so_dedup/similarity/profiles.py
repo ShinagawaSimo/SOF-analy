@@ -16,6 +16,7 @@ PROFILES = {
     "cross-field": ScoreProfile((0.45, 0.25, 0.05, 0.25), "specific_tags_score"),
 }
 DEFAULT_SCORER = "baseline"
+RANKING_WEIGHTS = (0.50, 0.16, 0.05, 0.17, 0.12)
 
 
 def blend_scores(title, body, tags, cross=None, *, weights=PROFILES[DEFAULT_SCORER].weights):

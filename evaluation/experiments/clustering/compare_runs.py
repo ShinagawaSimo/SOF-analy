@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import pyarrow.parquet as pq
 
-from so_dedup.local import evaluate, rows
+from so_dedup.pipeline.results import evaluate, rows
 from so_dedup.metrics import load_labels, write_json
 
 parser = argparse.ArgumentParser(description=__doc__)

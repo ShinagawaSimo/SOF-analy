@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 from so_dedup.metrics import load_labels
-from so_dedup.scoring import DEFAULT_SCORER, PROFILES
+from so_dedup.similarity.profiles import DEFAULT_SCORER, PROFILES
 
 
 def main():
@@ -57,7 +57,7 @@ def main():
                 raise ValueError("--shared-output must be an hdfs:// URI.")
             if args.shuffle_partitions is not None and args.shuffle_partitions < 1:
                 raise ValueError("--shuffle-partitions must be positive.")
-            from so_dedup.spark_pipeline import build as build_tables, spark_session
+            from so_dedup.pipeline.spark import build as build_tables, spark_session
 
             labels = load_labels(args.labels) if args.labels else []
             os.environ.setdefault("PYSPARK_PYTHON", sys.executable)
@@ -67,11 +67,11 @@ def main():
             finally:
                 spark.stop()
         elif args.command == "query":
-            from so_dedup.local import query as run_query
+            from so_dedup.pipeline.results import query as run_query
 
             result = run_query(args.output, args.id)
         elif args.command == "bm25-build":
-            from so_dedup.bm25 import build as build_bm25
+            from so_dedup.pipeline.search import build as build_bm25
 
             result = build_bm25(args.questions, args.sample_ids, args.output,
                                 load_labels(args.labels) if args.labels else [], complete_link=args.complete_link,
@@ -84,15 +84,15 @@ def main():
             if metadata.get("method") == "bm25":
                 if args.semantic_model:
                     raise ValueError("--semantic-model requires a Spark build output.")
-                from so_dedup.bm25 import evaluate as evaluate_bm25
+                from so_dedup.pipeline.search import evaluate as evaluate_bm25
 
                 result = evaluate_bm25(args.output, labels)
             else:
-                from so_dedup.local import evaluate as run_evaluation
+                from so_dedup.pipeline.results import evaluate as run_evaluation
 
                 result = run_evaluation(args.output, labels, args.semantic_model, args.semantic_size)
         else:
-            from so_dedup.pair_probe import evaluate_pair_probe
+            from evaluation.experiments.pairs.probe import evaluate_pair_probe
 
             Path(args.report).parent.mkdir(parents=True, exist_ok=True)
             result = evaluate_pair_probe(args.output, load_labels(args.labels), args.model, args.report)

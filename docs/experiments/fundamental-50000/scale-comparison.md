@@ -40,11 +40,11 @@
 mkdir -p outputs/fundamental-5000
 .venv/bin/python -m cluster.make_sample so_questions_mysql.parquet \
   evaluation/sample-ids.txt outputs/fundamental-5000/sample.parquet
-.venv/bin/python -m evaluation.experiments.fundamental_retrieval bm25 \
+.venv/bin/python -m evaluation.experiments.retrieval.scale bm25 \
   --output outputs/fundamental-5000 --manifest evaluation/sample-ids.txt
-.venv/bin/python -m evaluation.experiments.fundamental_retrieval encode \
+.venv/bin/python -m evaluation.experiments.retrieval.scale encode \
   --output outputs/fundamental-5000 --manifest evaluation/sample-ids.txt
-.venv/bin/python -m evaluation.experiments.fundamental_dedup --ranking bm25 \
+.venv/bin/python -m evaluation.experiments.clustering.scale --ranking bm25 \
   --output outputs/fundamental-5000 --postlinks outputs/fundamental-50000/training-links.parquet \
   --training-exclusion-ids outputs/cluster-scale-50000/sample-ids.txt
 ```

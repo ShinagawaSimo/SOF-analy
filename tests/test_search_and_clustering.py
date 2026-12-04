@@ -3,13 +3,13 @@ import unittest
 
 import numpy as np
 
-from so_dedup.complete_link import complete_link
+from so_dedup.clustering.complete_link import complete_link
 from so_dedup.metrics import Label
 
 
 class CompleteLinkTest(unittest.TestCase):
     def test_cluster_metrics_serialize_test_labels(self):
-        from so_dedup.bm25_cluster import cluster_metrics
+        from so_dedup.clustering.partition import cluster_metrics
 
         labels = [Label(10, 20, True, "test", "", "")]
         result = cluster_metrics(np.array([10, 20]), np.array([0, 0], dtype=np.int32), labels)
@@ -36,7 +36,7 @@ class PruningTest(unittest.TestCase):
     def test_exact_ranking_with_score_ties_and_empty_query(self):
         from scipy.sparse import csr_matrix
 
-        from so_dedup.bm25_pruning import pruned_top_k
+        from so_dedup.retrieval.pruning import pruned_top_k
 
         queries = csr_matrix([[1, 1], [0, 0], [0, 2], [1, 0], [1, 1]], dtype=np.float32)
         postings = csr_matrix([[1, 1, 1, 1, 0], [2, 2, 2, 0, 0]], dtype=np.float32)

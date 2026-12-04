@@ -5,10 +5,10 @@ from pathlib import Path
 import numpy as np
 import pyarrow.parquet as pq
 
-from so_dedup.local import rows
+from so_dedup.pipeline.results import rows
 from so_dedup.metrics import classification, load_labels, recall_at_k, write_json
-from so_dedup.scoring import PROFILES
-from so_dedup.spark_pipeline import (
+from so_dedup.similarity.profiles import PROFILES
+from so_dedup.pipeline.spark import (
     cluster_questions, combined_score, pair_signals, questions, spark_session, vectorize,
 )
 

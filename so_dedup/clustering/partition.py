@@ -4,9 +4,9 @@ import numpy as np
 from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import connected_components
 
-from ._bm25_pair_kernel import prepare_pair_scorer
+from ..similarity.lexical import prepare_pair_scorer
 from .complete_link import complete_link, unique_edges
-from .metrics import classification
+from ..metrics import classification
 
 
 def cluster_metrics(ids, representatives, labels):
@@ -19,6 +19,18 @@ def cluster_metrics(ids, representatives, labels):
             ) if test else None}
 
 
+def candidate_label_scores(ids, codes, scores, labels):
+    offsets = {int(identifier): index for index, identifier in enumerate(ids)}
+    result = {}
+    for label in labels:
+        left, right = sorted(offsets[identifier] for identifier in label.pair)
+        code = left * len(ids) + right
+        position = np.searchsorted(codes, code)
+        if position < len(codes) and codes[position] == code:
+            result[label.pair] = float(scores[position])
+    return result
+
+
 def cluster_questions(ids, candidates, features, labels, calibrate, threshold=None, max_extra_pairs=None):
     score_pairs = prepare_pair_scorer(features)
     codes, left, right = unique_edges(candidates)
@@ -27,14 +39,7 @@ def cluster_questions(ids, candidates, features, labels, calibrate, threshold=No
         block = slice(first, first + 16_000)
         scores[block] = score_pairs(left[block], right[block])
 
-    offsets = {int(identifier): index for index, identifier in enumerate(ids)}
-    labelled_scores = {}
-    for label in labels:
-        first, second = sorted(offsets[identifier] for identifier in label.pair)
-        code = first * len(ids) + second
-        position = np.searchsorted(codes, code)
-        if position < len(codes) and codes[position] == code:
-            labelled_scores[label.pair] = float(scores[position])
+    labelled_scores = candidate_label_scores(ids, codes, scores, labels)
     calibration = calibrate(labels, labelled_scores) if labels else None
     threshold_source = "development" if threshold is None else "explicit"
     if threshold is None:

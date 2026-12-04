@@ -8,9 +8,10 @@ import time
 from collections import Counter
 from pathlib import Path
 
-from so_dedup.local import rows
+from so_dedup.pipeline.results import rows
 from so_dedup.metrics import classification, load_labels, write_json
-from so_dedup.pair_probe import PairCrossEncoder, question_input, select_rescue_threshold
+from evaluation.experiments.pairs.probe import select_rescue_threshold
+from so_dedup.similarity.cross_encoder import PairCrossEncoder, question_input
 
 
 def pair_key(left, right):
@@ -68,7 +69,7 @@ class BorderlineRescue:
 
 def evaluate_rescue(args):
     from pyspark.sql import functions as F
-    from so_dedup.spark_pipeline import cluster_questions, questions, spark_session, vectorize
+    from so_dedup.pipeline.spark import cluster_questions, questions, spark_session, vectorize
 
     start = time.monotonic()
     build = Path(args.build).resolve()

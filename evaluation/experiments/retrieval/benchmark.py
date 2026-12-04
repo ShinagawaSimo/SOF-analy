@@ -8,9 +8,10 @@ from time import perf_counter
 import numpy as np
 import pyarrow.parquet as pq
 
-from evaluation.experiments.fundamental_retrieval import best_neighbors, bm25_matrices, text_matrices
-from so_dedup.bm25 import measure, ranking_metrics, read_questions
-from so_dedup.bm25_pruning import pruned_top_k
+from evaluation.experiments.retrieval.scale import best_neighbors
+from so_dedup.retrieval.index import bm25_matrices, text_matrices
+from so_dedup.pipeline.search import measure, ranking_metrics, read_questions
+from so_dedup.retrieval.pruning import pruned_top_k
 from so_dedup.metrics import classification, load_labels, write_json
 
 
@@ -54,7 +55,7 @@ def run(args):
     if "clustering" in build:
         report["clustering"] = build["clustering"]
     if args.postlinks:
-        from evaluation.experiments.fundamental_dedup import community_pairs
+        from evaluation.experiments.clustering.scale import community_pairs
 
         links = pq.ParquetFile(args.postlinks).read_row_groups([0, 3, 6], columns=["PostId", "RelatedPostId", "LinkTypeId"])
         _, external, _ = community_pairs(links, args.questions, ids.tolist(), labels)

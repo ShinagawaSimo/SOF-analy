@@ -18,9 +18,10 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import MultiLabelBinarizer, StandardScaler
 
-from evaluation.experiments.fundamental_retrieval import encode, recall_report, sample, text_matrices
-from so_dedup.complete_link import unique_edges
+from evaluation.experiments.retrieval.scale import encode, recall_report, sample
+from so_dedup.clustering.complete_link import unique_edges
 from so_dedup.metrics import Label, classification, load_labels, write_json
+from so_dedup.retrieval.index import text_matrices
 
 
 def find(parents, question):

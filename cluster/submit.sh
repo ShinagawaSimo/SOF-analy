@@ -13,7 +13,7 @@ run_hdfs=${2%/}
 driver_output=$3
 mkdir -p "$driver_output"
 source_zip="$driver_output/so-dedup-src.zip"
-zip -q "$source_zip" so_dedup/*.py
+zip -q -FS -r "$source_zip" so_dedup -i '*.py'
 
 jar_dir=${GRAPHFRAMES_JAR_DIR:-$root/.ivy/jars}
 graphframes="$jar_dir/graphframes-spark3_2.12-0.12.3.jar"
