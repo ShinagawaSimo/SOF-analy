@@ -5,6 +5,7 @@ import argparse
 import json
 import os
 import sys
+from pathlib import Path
 
 from so_dedup.metrics import load_labels
 from so_dedup.scoring import DEFAULT_SCORER, PROFILES
@@ -24,6 +25,14 @@ def main():
     build.add_argument("--include-id", type=int, action="append", default=[], help="Include a known ID in the sample")
     build.add_argument("--threshold", type=float, help="Use an explicit threshold instead of calibrating on dev labels")
     build.add_argument("--scorer", choices=PROFILES, default=DEFAULT_SCORER, help="Formula for pair scoring and cluster verification")
+    bm25 = subcommands.add_parser("bm25-build", help="Build BM25 retrieval locally")
+    bm25.add_argument("--questions", default="so_questions_mysql.parquet")
+    bm25.add_argument("--sample-ids", help="Use exactly the IDs in this file")
+    bm25.add_argument("--labels", help="Optional dev/test CSV for retrieval, pair and cluster metrics")
+    bm25.add_argument("--complete-link", action="store_true", help="Build complete-link clusters from BM25 candidates")
+    bm25.add_argument("--cluster-threshold", type=float, help="Override the development threshold for complete linkage")
+    bm25.add_argument("--cluster-budget", type=int, help="Limit on-demand pair scores for complete linkage")
+    bm25.add_argument("--output", default="outputs/bm25")
     query = subcommands.add_parser("query", help="Show an indexed question's neighbors and cluster")
     query.add_argument("--id", type=int, required=True)
     evaluate = subcommands.add_parser("evaluate", help="Evaluate the held-out labels")
@@ -61,15 +70,28 @@ def main():
             from so_dedup.local import query as run_query
 
             result = run_query(args.output, args.id)
-        elif args.command == "evaluate":
-            from so_dedup.local import evaluate as run_evaluation
+        elif args.command == "bm25-build":
+            from so_dedup.bm25 import build as build_bm25
 
+            result = build_bm25(args.questions, args.sample_ids, args.output,
+                                load_labels(args.labels) if args.labels else [], complete_link=args.complete_link,
+                                cluster_threshold=args.cluster_threshold, cluster_budget=args.cluster_budget)
+        elif args.command == "evaluate":
             if args.semantic_size < 2:
                 raise ValueError("Semantic sample size must be at least two.")
-            result = run_evaluation(args.output, load_labels(args.labels), args.semantic_model, args.semantic_size)
-        else:
-            from pathlib import Path
+            metadata = json.loads((Path(args.output) / "build.json").read_text(encoding="utf-8"))
+            labels = load_labels(args.labels)
+            if metadata.get("method") == "bm25":
+                if args.semantic_model:
+                    raise ValueError("--semantic-model requires a Spark build output.")
+                from so_dedup.bm25 import evaluate as evaluate_bm25
 
+                result = evaluate_bm25(args.output, labels)
+            else:
+                from so_dedup.local import evaluate as run_evaluation
+
+                result = run_evaluation(args.output, labels, args.semantic_model, args.semantic_size)
+        else:
             from so_dedup.pair_probe import evaluate_pair_probe
 
             Path(args.report).parent.mkdir(parents=True, exist_ok=True)

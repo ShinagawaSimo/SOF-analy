@@ -19,6 +19,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import MultiLabelBinarizer, StandardScaler
 
 from evaluation.experiments.fundamental_retrieval import encode, recall_report, sample, text_matrices
+from so_dedup.complete_link import unique_edges
 from so_dedup.metrics import Label, classification, load_labels, write_json
 
 
@@ -102,16 +103,6 @@ class PairFeatures:
         tags = shared / np.maximum(1, self.tag_count[left] + self.tag_count[right] - shared)
         semantic = np.einsum("ij,ij->i", self.vectors[left], self.vectors[right])
         return np.column_stack((title, body, tags, semantic, np.minimum(title, body)))
-
-
-def unique_edges(ranking):
-    size, width = ranking.shape
-    rows = np.repeat(np.arange(size, dtype=np.int64), width)
-    columns = ranking.ravel()
-    valid = columns >= 0
-    rows, columns = rows[valid], columns[valid]
-    codes = np.unique(np.minimum(rows, columns) * size + np.maximum(rows, columns))
-    return codes, codes // size, codes % size
 
 
 def cutoff(labels, scores, candidates):

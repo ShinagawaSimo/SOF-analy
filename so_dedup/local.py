@@ -15,24 +15,39 @@ def rows(output, table, columns=None, filters=None):
 
 
 def query(output, question_id):
-    current = rows(output, "questions", filters=[("question_id", "=", question_id)])
+    output = Path(output)
+    metadata = json.loads((output / "build.json").read_text(encoding="utf-8"))
+    bm25 = metadata.get("method") == "bm25"
+    tables = output / metadata["table_root"] if bm25 else output
+    current = rows(tables, "questions", filters=[("question_id", "=", question_id)])
     if not current:
-        raise ValueError(f"Question {question_id} is not in this build. Pass --include-id when building.")
-    hits = rows(output, "retrieval", filters=[("question_id", "=", question_id)])
+        selection = "Add it to the --sample-ids manifest" if bm25 else "Pass --include-id when building"
+        raise ValueError(f"Question {question_id} is not in this build. {selection}.")
+    hits = rows(tables, "retrieval", filters=[("question_id", "=", question_id)])
     hits.sort(key=lambda item: item["rank"])
-    membership, = rows(output, "clusters", filters=[("question_id", "=", question_id)])
-    cluster = rows(output, "clusters", filters=[("cluster_id", "=", membership["cluster_id"])])
+    membership = None
+    cluster = []
+    if metadata["status"] != "retrieval_only":
+        membership, = rows(tables, "clusters", filters=[("question_id", "=", question_id)])
+        cluster = rows(tables, "clusters", filters=[("cluster_id", "=", membership["cluster_id"])])
+    if bm25 and hits:
+        from .bm25_rerank import matched_snippet
+
+        posts = rows(tables, "questions", ["question_id", "title", "body_html", "tags"],
+                     [("question_id", "in", [hit["neighbor_id"] for hit in hits])])
+        by_id = {post["question_id"]: post for post in posts}
+        for hit in hits:
+            hit["matched_snippet"] = matched_snippet(current[0], by_id[hit["neighbor_id"]])
     related = {item["neighbor_id"] for item in hits} | {item["question_id"] for item in cluster}
     info = {item["question_id"]: item for item in rows(
-        output, "questions", ["question_id", "title", "link", "tags"], [("question_id", "in", sorted(related))]
+        tables, "questions", ["question_id", "title", "link", "tags"], [("question_id", "in", sorted(related))]
     )}
-    metadata = json.loads((Path(output) / "build.json").read_text(encoding="utf-8"))
     return {
         "status": metadata["status"],
         "question": {"question_id": question_id, "title": current[0]["title"], "link": current[0]["link"]},
         "top10": [{**item, **{key: info[item["neighbor_id"]][key] for key in ("title", "link", "tags")}} for item in hits],
         "cluster": membership,
-        "representative": info[membership["representative_id"]],
+        "representative": info[membership["representative_id"]] if membership else None,
         "members": [info[item["question_id"]] for item in sorted(cluster, key=lambda row: row["question_id"])],
     }
 

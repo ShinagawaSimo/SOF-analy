@@ -83,6 +83,12 @@ printf '%s\n' f62e7a4b20b97195c2868e53ec59126df5eac743 > models/quora-distilrobe
 
 上述下载命令适用于 ARM64。其他平台可下载同一模型的官方 `onnx/model.onnx`。实验复用 `requirements-semantic.txt` 的依赖，结果见 [成对判重复验](docs/experiments/pair-model/findings.md)。
 
+## 本地 BM25 检索
+
+`bm25-build` 用精确分块剪枝取 BM25 候选，再按标题、正文、标签和候选内词项区分度重排。`query` 会显示 Top-10 和匹配片段。`--complete-link` 生成完全链接簇。
+
+安装 `requirements-bm25.txt` 后可重建 50,000 题 ID 清单并运行检索评估。命令和实测对比见 [BM25 优化实验](docs/experiments/bm25-upgrade/findings.md)。
+
 ## 集群试跑
 
 用 `build --sample-ids <文件>` 锁定试跑样本。文件每行一个问题 ID，`--sample-size` 与清单长度一致。指定 `--shared-output hdfs://…` 时，Spark 将 Parquet 和 checkpoints 写入共享目录，`--output` 保存 Driver 的 `build.json`。小样本可用 `--shuffle-partitions 16`，避免大量小任务。将构建记录与 HDFS Parquet 导出到同一个目录后，可用原有 `evaluate` 评估。
